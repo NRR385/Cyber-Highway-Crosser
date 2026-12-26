@@ -15,7 +15,8 @@ function App() {
       <div className="absolute top-4 right-4 z-50">
         <button
           onClick={toggleTheme}
-          aria-label="Toggle theme"
+          aria-label="Dark theme"
+          aria-pressed={dark}
           className={`p-2 rounded-full border transition-colors cursor-pointer shadow-lg ${
             dark
               ? "bg-[#1a1a1c]/80 backdrop-blur-sm border-slate-800 text-slate-400 hover:border-cyan-500 hover:text-cyan-400"
