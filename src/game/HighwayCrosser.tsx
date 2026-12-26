@@ -726,6 +726,13 @@ export const HighwayCrosser: FC = () => {
     if (dir === 'RIGHT') { s.playerX = Math.min(CANVAS_W - PLAYER_W / 2, s.playerX + STEP_X); }
   };
 
+  const hudAction = {
+    IDLE: { label: 'Start game', onClick: resetGame },
+    PLAYING: { label: 'Pause game', onClick: () => setGameStatus('PAUSED') },
+    PAUSED: { label: 'Resume game', onClick: () => setGameStatus('PLAYING') },
+    GAME_OVER: { label: 'Play again', onClick: resetGame },
+  }[gameStatus];
+
   const notPlaying = gameStatus !== 'PLAYING';
   const dpadBtnStyle = `w-12 h-12 border rounded-[4px] flex items-center justify-center
     font-bold select-none cursor-pointer touch-none transition-colors
@@ -806,6 +813,7 @@ export const HighwayCrosser: FC = () => {
                       <button
                         key={diff}
                         onClick={() => handleDifficultyChange(diff)}
+                        aria-pressed={difficulty === diff}
                         className={`flex-1 py-2 text-xs font-bold rounded-[2px] border transition-colors cursor-pointer ${difficulty === diff
                           ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/60 shadow-[inset_0_0_10px_rgba(6,182,212,0.2)]'
                           : 'bg-black/60 text-slate-500 border-slate-700 hover:border-slate-500 hover:text-slate-300'
@@ -869,6 +877,7 @@ export const HighwayCrosser: FC = () => {
                     <button
                       key={diff}
                       onClick={() => handleDifficultyChange(diff)}
+                      aria-pressed={difficulty === diff}
                       disabled={gameStatus === 'PLAYING' || gameStatus === 'PAUSED'}
                       className={`py-3 text-sm font-bold rounded-[2px] border transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed tracking-widest ${difficulty === diff
                         ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/50 shadow-[inset_0_0_15px_rgba(6,182,212,0.15)]'
@@ -888,7 +897,7 @@ export const HighwayCrosser: FC = () => {
                 </h3>
                 <button
                   onClick={() => { const m = audio.toggleMute(); setMuted(m); }}
-                  aria-pressed={muted}
+                  aria-label={muted ? 'Audio Muted, unmute audio' : 'Audio Enabled, mute audio'}
                   className="w-full py-3.5 flex items-center justify-center gap-2 border border-slate-800 bg-black/40 hover:border-slate-600 hover:text-slate-300 text-slate-400 rounded-[2px] transition-colors cursor-pointer text-sm font-bold tracking-widest"
                 >
                   {muted ? <><VolumeX className="w-4 h-4 text-red-500" /> Audio Muted</> : <><Volume2 className="w-4 h-4 text-emerald-500" /> Audio Enabled</>}
@@ -964,9 +973,10 @@ export const HighwayCrosser: FC = () => {
                   </div>
 
                   <button
-                    onClick={() => setGameStatus(prev => prev === 'PLAYING' ? 'PAUSED' : 'PLAYING')}
+                    onClick={hudAction.onClick}
+                    disabled={showNamePrompt}
                     className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#121214] border border-slate-700 flex items-center justify-center text-slate-400 hover:text-white hover:border-cyan-500 hover:shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-all cursor-pointer"
-                    aria-label="Pause Menu"
+                    aria-label={hudAction.label}
                   >
                     {gameStatus === 'PLAYING' ? <Pause className="w-5 h-5 sm:w-6 sm:h-6" /> : <Play className="w-5 h-5 sm:w-6 sm:h-6" />}
                   </button>
@@ -1015,6 +1025,7 @@ export const HighwayCrosser: FC = () => {
                           type="text"
                           maxLength={15}
                           placeholder="ENTER DESIGNATION"
+                          aria-label="Enter designation for the leaderboard"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           onKeyDown={(e) => { if (e.key === 'Enter') handleSaveScore(); }}
@@ -1022,8 +1033,8 @@ export const HighwayCrosser: FC = () => {
                           autoFocus
                         />
                         <div className="flex gap-4 w-full">
-                          <button onClick={handleSaveScore} className="flex-1 py-4 bg-cyan-500 hover:bg-cyan-400 text-[#09090b] font-black uppercase tracking-widest text-sm rounded-[2px] shadow-[0_0_20px_rgba(6,182,212,0.3)] cursor-pointer transition-colors">Save</button>
-                          <button onClick={handleSkipSaveScore} className="flex-1 py-4 border border-slate-700 bg-black/40 text-slate-400 hover:text-white hover:border-slate-500 font-bold uppercase tracking-widest text-sm rounded-[2px] cursor-pointer transition-colors">Skip</button>
+                          <button onClick={handleSaveScore} aria-label="Save score" className="flex-1 py-4 bg-cyan-500 hover:bg-cyan-400 text-[#09090b] font-black uppercase tracking-widest text-sm rounded-[2px] shadow-[0_0_20px_rgba(6,182,212,0.3)] cursor-pointer transition-colors">Save</button>
+                          <button onClick={handleSkipSaveScore} aria-label="Skip name and save score anonymously" className="flex-1 py-4 border border-slate-700 bg-black/40 text-slate-400 hover:text-white hover:border-slate-500 font-bold uppercase tracking-widest text-sm rounded-[2px] cursor-pointer transition-colors">Skip</button>
                         </div>
                       </div>
                     ) : (
@@ -1042,13 +1053,13 @@ export const HighwayCrosser: FC = () => {
               <div className="flex flex-col items-center gap-3 w-full max-w-[320px]">
                 <div className="flex gap-3 justify-center">
                   <div className="w-16 h-16" />
-                  <button onPointerDown={(e) => { e.preventDefault(); dpadMove('UP'); }} disabled={notPlaying} className={dpadBtnStyle}>▲</button>
+                  <button aria-label="Move up" onPointerDown={(e) => { e.preventDefault(); dpadMove('UP'); }} disabled={notPlaying} className={dpadBtnStyle}>▲</button>
                   <div className="w-16 h-16" />
                 </div>
                 <div className="flex gap-3 justify-center">
-                  <button onPointerDown={(e) => { e.preventDefault(); dpadMove('LEFT'); }} disabled={notPlaying} className={dpadBtnStyle}>◀</button>
-                  <button onPointerDown={(e) => { e.preventDefault(); dpadMove('DOWN'); }} disabled={notPlaying} className={dpadBtnStyle}>▼</button>
-                  <button onPointerDown={(e) => { e.preventDefault(); dpadMove('RIGHT'); }} disabled={notPlaying} className={dpadBtnStyle}>▶</button>
+                  <button aria-label="Move left" onPointerDown={(e) => { e.preventDefault(); dpadMove('LEFT'); }} disabled={notPlaying} className={dpadBtnStyle}>◀</button>
+                  <button aria-label="Move down" onPointerDown={(e) => { e.preventDefault(); dpadMove('DOWN'); }} disabled={notPlaying} className={dpadBtnStyle}>▼</button>
+                  <button aria-label="Move right" onPointerDown={(e) => { e.preventDefault(); dpadMove('RIGHT'); }} disabled={notPlaying} className={dpadBtnStyle}>▶</button>
                 </div>
               </div>
             </div>
